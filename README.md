@@ -8,7 +8,6 @@
 | **Author** | William Strika |
 | **Maintainer** | Exultia Technologies, PBC |
 | **Repository** | `https://github.com/exultia-tech/strika_crypto` |
-| **Lineage** | Evolved from *Layered Cryptographic Assurance (LCA)* |
 | **Date** | December 2026 |
 | **Security Floor** | $\ge$ 128-Bit Post-Quantum Confidentiality & Integrity (Grover-Resistant) |
 | **Status** | Draft Standard / Reference Architecture |
