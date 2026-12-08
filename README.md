@@ -26,6 +26,7 @@ Rather than inventing unproven mathematical primitives, STRIKA-1.0 composes vett
 Want to see STRIKA-1.0 tested head-to-head against baseline TLS/API and Decrypt-then-Verify stacks (stolen TLS proxy keys, algorithm downgrade MITM, 2,500+ packet forged KEM DoS floods, 2 GiB streaming bombs, replay cache poisoning, CBC padding oracles, bare-metal ARM Cortex-M4 `#![no_std]` cross-compilation, and Python + Rust + POSIX `/bin/sh` bit-exact conformance)?
 - **Run in GitHub Actions (Push-Button):** Open the [STRIKA-1.0 Validation Lab workflow](https://github.com/exultia-tech/strika_crypto/actions/workflows/strika-lab.yml) and click **Run workflow** to inspect the full interactive Job Summary and download Markdown/JSON reports.
 - **Latest Checked-In Benchmark & Red-Team Report:** [benchmarks/LATEST_LAB_REPORT.md](benchmarks/LATEST_LAB_REPORT.md)
+- **Multi-VM & Multi-OS Lab Fleet Report (13 Real OS Environments, OpenSSL `1.0.2k`→`4.1.0`):** [benchmarks/LAB_FLEET_REPORT.md](benchmarks/LAB_FLEET_REPORT.md)
 - **Full Comparative Validation Plan:** [docs/VALIDATION_PLAN.md](docs/VALIDATION_PLAN.md)
 - **Run Locally:** `python scripts/verify_conformance.py && python scripts/benchmark_and_redteam.py`
 

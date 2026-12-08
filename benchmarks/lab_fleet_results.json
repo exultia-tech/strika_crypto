@@ -1,0 +1,211 @@
+{
+  "specification": "STRIKA-1.0",
+  "timestamp_utc": "2026-12-08T20:03:46Z",
+  "collector_host": "ANGRYSQUARE (Windows 2022Server)",
+  "tier_a_hyperv_linux_vms": [
+    {
+      "vm_name": "cve-target-centos7-eol",
+      "ip": "192.168.250.51",
+      "role": "Legacy EOL Linux (2017 OpenSSL 1.0.2k-fips, no Python 3)",
+      "shell": "/bin/sh",
+      "os": "CentOS Linux 7 (Core)",
+      "kernel": "Linux 3.10.0-1160.el7.x86_64 x86_64",
+      "openssl": "OpenSSL 1.0.2k-fips  26 Jan 2017",
+      "suite": "0x0102",
+      "transport": "Live HTTP POST -> http://192.168.250.1:18443/ingest",
+      "roundtrip_ms": 8800.0,
+      "collector_status": "accepted",
+      "collector_verify_ms": 1.027,
+      "plaintext_verified": true,
+      "passed": true,
+      "stderr": ""
+    },
+    {
+      "vm_name": "cve-target-ubuntu2204",
+      "ip": "192.168.250.50",
+      "role": "Ubuntu 22.04 LTS Hyper-V VM (strict POSIX dash, OpenSSL 3.0.2)",
+      "shell": "/bin/dash",
+      "os": "Ubuntu 22.04 LTS",
+      "kernel": "Linux 5.15.0-25-generic x86_64",
+      "openssl": "OpenSSL 3.0.2 15 Mar 2022 (Library: OpenSSL 3.0.2 15 Mar 2022)",
+      "suite": "0x0102",
+      "transport": "Live HTTP POST -> http://192.168.250.1:18443/ingest",
+      "roundtrip_ms": 8929.1,
+      "collector_status": "accepted",
+      "collector_verify_ms": 0.629,
+      "plaintext_verified": true,
+      "passed": true,
+      "stderr": ""
+    },
+    {
+      "vm_name": "exultia-test",
+      "ip": "192.168.250.20",
+      "role": "Ubuntu 24.04.5 LTS Hyper-V Test Host (strict POSIX dash, OpenSSL 3.0.13)",
+      "shell": "/bin/dash",
+      "os": "Ubuntu 24.04.5 LTS",
+      "kernel": "Linux 6.8.0-151-generic x86_64",
+      "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "suite": "0x0102",
+      "transport": "Live HTTP POST -> http://192.168.250.1:18443/ingest",
+      "roundtrip_ms": 8478.6,
+      "collector_status": "accepted",
+      "collector_verify_ms": 0.511,
+      "plaintext_verified": true,
+      "passed": true,
+      "stderr": ""
+    },
+    {
+      "vm_name": "exultia-demo-runner",
+      "ip": "192.168.250.30",
+      "role": "Ubuntu 24.04.5 LTS Hyper-V Demo Runner (strict POSIX dash, OpenSSL 3.0.13)",
+      "shell": "/bin/dash",
+      "os": "Ubuntu 24.04.5 LTS",
+      "kernel": "Linux 6.8.0-151-generic x86_64",
+      "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+      "suite": "0x0102",
+      "transport": "Live HTTP POST -> http://192.168.250.1:18443/ingest",
+      "roundtrip_ms": 9194.5,
+      "collector_status": "accepted",
+      "collector_verify_ms": 0.495,
+      "plaintext_verified": true,
+      "passed": true,
+      "stderr": ""
+    }
+  ],
+  "tier_a_live_network_attacks": [
+    {
+      "id": "NET-ATK-01",
+      "source_vm": "cve-target-centos7-eol (192.168.250.51)",
+      "attack": "Live Over-the-Wire HTTP Replay Attack",
+      "http_status": "403",
+      "gate_blocked": 2,
+      "details": "Rejected HTTP 403 at Gate 2; Gate 5 calls on attacks=0",
+      "passed": true
+    },
+    {
+      "id": "NET-ATK-02",
+      "source_vm": "cve-target-centos7-eol (192.168.250.51)",
+      "attack": "Live Lateral Impersonation (CentOS 7 keys -> Ubuntu 22.04 identity)",
+      "http_status": "403",
+      "gate_blocked": 4,
+      "details": "Rejected HTTP 403 at Gate 4; Gate 5 calls on attacks=0",
+      "passed": true
+    },
+    {
+      "id": "NET-ATK-03",
+      "source_vm": "cve-target-ubuntu2204 (192.168.250.50)",
+      "attack": "Live Over-the-Wire Algorithm Downgrade (0x0101 pinned -> 0x0102)",
+      "http_status": "403",
+      "gate_blocked": 3,
+      "details": "Rejected HTTP 403 at Gate 3; Gate 5 calls=0",
+      "passed": true
+    },
+    {
+      "id": "NET-ATK-04",
+      "source_vm": "exultia-test (192.168.250.20)",
+      "attack": "Live Over-the-Wire Forged HTTP Flood (200 requests)",
+      "http_status": "403 x 200",
+      "gate_blocked": 4,
+      "details": "200/200 blocked in 488.1 ms; Gate 5 calls=0; Replay cache growth=0",
+      "passed": true
+    }
+  ],
+  "tier_b_docker_distro_matrix": [
+    {
+      "image": "opensuse/leap:15.3",
+      "os": "openSUSE Leap 15.3",
+      "sh_impl": "/usr/bin/bash",
+      "openssl": "OpenSSL 1.1.1d  10 Sep 2019",
+      "wire_bytes": 228,
+      "passed": true
+    },
+    {
+      "image": "cve-testbed:almalinux90-pinned",
+      "os": "AlmaLinux 9.0 (Emerald Puma)",
+      "sh_impl": "/usr/bin/bash",
+      "openssl": "OpenSSL 3.0.1 14 Dec 2021 (Library: OpenSSL 3.0.1 14 Dec 2021)",
+      "wire_bytes": 288,
+      "passed": true
+    },
+    {
+      "image": "cve-testbed:ubuntu2204-pinned",
+      "os": "Ubuntu 22.04.1 LTS",
+      "sh_impl": "/usr/bin/dash",
+      "openssl": "OpenSSL 3.0.2 15 Mar 2022 (Library: OpenSSL 3.0.2 15 Mar 2022)",
+      "wire_bytes": 287,
+      "passed": true
+    },
+    {
+      "image": "cve-testbed:debian12-pinned",
+      "os": "Debian GNU/Linux 12 (bookworm)",
+      "sh_impl": "/usr/bin/dash",
+      "openssl": "OpenSSL 3.0.9 30 May 2023 (Library: OpenSSL 3.0.9 30 May 2023)",
+      "wire_bytes": 285,
+      "passed": true
+    },
+    {
+      "image": "opensuse/leap:15.6",
+      "os": "openSUSE Leap 15.6",
+      "sh_impl": "/usr/bin/bash",
+      "openssl": "OpenSSL 3.1.4 24 Oct 2023 (Library: OpenSSL 3.1.4 24 Oct 2023)",
+      "wire_bytes": 276,
+      "passed": true
+    },
+    {
+      "image": "rockylinux:9",
+      "os": "Rocky Linux 9.9 (Blue Onyx)",
+      "sh_impl": "/usr/bin/bash",
+      "openssl": "OpenSSL 3.5.9 29 Sep 2026 (Library: OpenSSL 3.5.9 29 Sep 2026)",
+      "wire_bytes": 270,
+      "passed": true
+    },
+    {
+      "image": "archlinux:latest",
+      "os": "Arch Linux",
+      "sh_impl": "/usr/bin/bash",
+      "openssl": "OpenSSL 4.1.0 23 Oct 2026 (Library: OpenSSL 4.1.0 23 Oct 2026)",
+      "wire_bytes": 258,
+      "passed": true
+    }
+  ],
+  "tier_c_wsl": {
+    "vm_name": "WSL Ubuntu-24.04",
+    "os": "Ubuntu 24.04 LTS",
+    "kernel": "Linux 4.4.0-20348-Microsoft x86_64",
+    "openssl": "OpenSSL 3.0.13 30 Jan 2024 (Library: OpenSSL 3.0.13 30 Jan 2024)",
+    "shell": "/bin/dash",
+    "suite": "0x0102",
+    "wire_bytes": 284,
+    "elapsed_ms": 766.6,
+    "passed": true
+  },
+  "tier_d_windows": {
+    "native_windows_host": {
+      "node": "ANGRYSQUARE (Windows 2022Server)",
+      "binary_bytes": 586752,
+      "kdf_check": "Rust strika-vectors verify-kdf: 10 checks PASSED",
+      "envelope_check": "Rust strika-vectors verify-envelopes: 6 checks PASSED",
+      "negative_check": "Rust strika-vectors verify-negative: 7 checks PASSED",
+      "iot_session_struct_bytes": 56,
+      "cross_language_0x0501_ok": true,
+      "passed": true
+    },
+    "hyperv_windows_eval_vms": [
+      {
+        "vm": "exultia-ws2025",
+        "state": "Running",
+        "heartbeat": "No Contact"
+      },
+      {
+        "vm": "exultia-ws2019",
+        "state": "Running",
+        "heartbeat": "No Contact"
+      },
+      {
+        "vm": "exultia-ws2022",
+        "state": "Running",
+        "heartbeat": "No Contact"
+      }
+    ]
+  }
+}
