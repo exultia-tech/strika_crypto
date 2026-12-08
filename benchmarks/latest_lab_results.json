@@ -1,0 +1,266 @@
+{
+  "specification": "STRIKA-1.0",
+  "timestamp_utc": "2026-12-08T18:32:46Z",
+  "environment": {
+    "platform": "Windows 2022Server (AMD64)",
+    "python": "3.13.12",
+    "openssl": "OpenSSL 4.1.1 1 Dec 2026"
+  },
+  "track1_redteam": [
+    {
+      "test_id": "RT-01",
+      "name": "Stolen Edge / TLS Proxy Key",
+      "baseline_outcome": "EXPOSED (100% plaintext visible at proxy)",
+      "strika_outcome": "PROTECTED (0B plaintext at proxy; backend decrypted)",
+      "metric": "Leaked bytes: Baseline=79B vs STRIKA=0B",
+      "passed": true
+    },
+    {
+      "test_id": "RT-02",
+      "name": "Algorithm Downgrade MITM (0x0101 -> 0x0102)",
+      "baseline_outcome": "VULNERABLE (unpinned server accepted legacy CBC)",
+      "strika_outcome": "BLOCKED at Gate 3 (Gate 5 invocations = 0)",
+      "metric": "Gate 5 calls: Baseline=1 vs STRIKA=0",
+      "passed": true
+    },
+    {
+      "test_id": "RT-03",
+      "name": "Forged KEM CPU DoS Flood (2,500 pkts)",
+      "baseline_outcome": "2289.4 ms (2,500 wasted ML-KEM ops)",
+      "strika_outcome": "136.8 ms (0 ML-KEM ops; all blocked Gate 4)",
+      "metric": "**16.7x faster rejection** (18,281 vs 1,092 pkt/s)",
+      "passed": true
+    },
+    {
+      "test_id": "RT-04",
+      "name": "2 GiB Streaming Payload Bomb",
+      "baseline_outcome": "VULNERABLE (buffered parser attempts 2 GiB allocation)",
+      "strika_outcome": "BLOCKED at Gate 1 after reading 90B",
+      "metric": "Payload buffered: STRIKA=0B (max read req=36B)",
+      "passed": true
+    },
+    {
+      "test_id": "RT-05",
+      "name": "Replay Cache Poisoning Flood (1,000 forged)",
+      "baseline_outcome": "POISONED (cache=1,000; real packet blocked!)",
+      "strika_outcome": "IMMUNE (cache=0 post-flood; real pkt OK; replay blocked)",
+      "metric": "Cache entries post-attack: Baseline=1,000 vs STRIKA=0",
+      "passed": true
+    },
+    {
+      "test_id": "RT-06",
+      "name": "AES-256-CBC Padding Oracle (Vaudenay probes)",
+      "baseline_outcome": "LEAKS ORACLE (254/256 padding errors distinguishable)",
+      "strika_outcome": "IMMUNE (255/255 uniform Gate 4 rejects; 0 CBC ops)",
+      "metric": "CBC decrypts invoked on attack: Baseline=256 vs STRIKA=0",
+      "passed": true
+    },
+    {
+      "test_id": "RT-07",
+      "name": "Single-Family Break & Anti-XOR Combiner",
+      "baseline_outcome": "COLLAPSES (raw XOR ss==ss -> 0x00*32; single-alg fails)",
+      "strika_outcome": "RESILIENT (Ed25519 & ML-DSA-87 both required; HKDF-SHA-512)",
+      "metric": "Both partial sig forgeries blocked at Gate 4; 0 Gate 5 calls",
+      "passed": true
+    },
+    {
+      "test_id": "RT-08",
+      "name": "Single-Endpoint Compromise Blast Radius",
+      "baseline_outcome": "FLEET COMPROMISE (shared org key allows lateral forgery)",
+      "strika_outcome": "CONTAINED (0% lateral forgery across hosts or epochs)",
+      "metric": "Lateral host & next-epoch attacks: 2/2 blocked at Gate 4",
+      "passed": true
+    },
+    {
+      "test_id": "RT-09",
+      "name": "IoT Ratchet Anti-Desync & Forward Secrecy (0x0501)",
+      "baseline_outcome": "VULNERABLE (forged jumps desync; static key leaks history)",
+      "strika_outcome": "PROTECTED (0 desyncs; 0/4 past msgs exposed by K_5)",
+      "metric": "Forged jumps ignored; genuine skip ctr 2->4 recovered cleanly",
+      "passed": true
+    },
+    {
+      "test_id": "RT-10",
+      "name": "+20-Year Air-Gap Cold Drop (0x0402 SLH-DSA)",
+      "baseline_outcome": "EXPIRES / LATTICE-EXPOSED (short-lived certs / OCSP)",
+      "strika_outcome": "VERIFIED in 2046 offline (pure SHA-256 hash signature)",
+      "metric": "SLH-DSA-SHA2-256s detached sig=29,792B, 0 network calls",
+      "passed": true
+    }
+  ],
+  "dos_metrics": {
+    "dos_flood": {
+      "packets": 2500,
+      "baseline_ms": 2289.44,
+      "strika_ms": 136.76,
+      "baseline_pkt_per_sec": 1092.0,
+      "strika_pkt_per_sec": 18280.7,
+      "speedup_x": 16.74,
+      "baseline_mlkem_ops": 2500,
+      "strika_mlkem_ops": 0
+    }
+  },
+  "track2_benchmarks": [
+    {
+      "suite_id": "0x0101",
+      "suite_name": "STRIKA-WAN-HYBRID",
+      "payload_bytes": 64,
+      "wire_bytes": 1779,
+      "overhead_bytes": 1715,
+      "seal_median_ms": 0.568,
+      "open_median_ms": 1.017,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0102",
+      "suite_name": "STRIKA-WAN-LEGACY",
+      "payload_bytes": 64,
+      "wire_bytes": 215,
+      "overhead_bytes": 151,
+      "seal_median_ms": 0.125,
+      "open_median_ms": 0.131,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0401",
+      "suite_name": "STRIKA-ONE-HPKE",
+      "payload_bytes": 64,
+      "wire_bytes": 6438,
+      "overhead_bytes": 6374,
+      "seal_median_ms": 3.125,
+      "open_median_ms": 2.121,
+      "iterations": 10
+    },
+    {
+      "suite_id": "0x0501",
+      "suite_name": "STRIKA-IOT-SYM",
+      "payload_bytes": 64,
+      "wire_bytes": 179,
+      "overhead_bytes": 115,
+      "seal_median_ms": 0.136,
+      "open_median_ms": 0.137,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0101",
+      "suite_name": "STRIKA-WAN-HYBRID",
+      "payload_bytes": 1024,
+      "wire_bytes": 2739,
+      "overhead_bytes": 1715,
+      "seal_median_ms": 0.593,
+      "open_median_ms": 1.046,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0102",
+      "suite_name": "STRIKA-WAN-LEGACY",
+      "payload_bytes": 1024,
+      "wire_bytes": 1175,
+      "overhead_bytes": 151,
+      "seal_median_ms": 0.136,
+      "open_median_ms": 0.141,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0401",
+      "suite_name": "STRIKA-ONE-HPKE",
+      "payload_bytes": 1024,
+      "wire_bytes": 7398,
+      "overhead_bytes": 6374,
+      "seal_median_ms": 3.192,
+      "open_median_ms": 2.154,
+      "iterations": 10
+    },
+    {
+      "suite_id": "0x0501",
+      "suite_name": "STRIKA-IOT-SYM",
+      "payload_bytes": 1024,
+      "wire_bytes": 1139,
+      "overhead_bytes": 115,
+      "seal_median_ms": 0.147,
+      "open_median_ms": 0.142,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0101",
+      "suite_name": "STRIKA-WAN-HYBRID",
+      "payload_bytes": 65536,
+      "wire_bytes": 67251,
+      "overhead_bytes": 1715,
+      "seal_median_ms": 0.974,
+      "open_median_ms": 1.512,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0102",
+      "suite_name": "STRIKA-WAN-LEGACY",
+      "payload_bytes": 65536,
+      "wire_bytes": 65687,
+      "overhead_bytes": 151,
+      "seal_median_ms": 0.611,
+      "open_median_ms": 0.488,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0401",
+      "suite_name": "STRIKA-ONE-HPKE",
+      "payload_bytes": 65536,
+      "wire_bytes": 71910,
+      "overhead_bytes": 6374,
+      "seal_median_ms": 3.318,
+      "open_median_ms": 2.595,
+      "iterations": 10
+    },
+    {
+      "suite_id": "0x0501",
+      "suite_name": "STRIKA-IOT-SYM",
+      "payload_bytes": 65536,
+      "wire_bytes": 65651,
+      "overhead_bytes": 115,
+      "seal_median_ms": 0.517,
+      "open_median_ms": 0.544,
+      "iterations": 30
+    },
+    {
+      "suite_id": "0x0402",
+      "suite_name": "STRIKA-ONE-HASH (SLH-DSA-256s)",
+      "payload_bytes": 1024,
+      "wire_bytes": 32500,
+      "overhead_bytes": 31476,
+      "seal_median_ms": 3409.269,
+      "open_median_ms": 6.119,
+      "iterations": 2
+    }
+  ],
+  "track3_interop": {
+    "python_0x0101_ok": true,
+    "posix_sh_0x0102_ok": true,
+    "posix_shell_used": "sh.exe",
+    "rust_nostd_0x0501_ok": true,
+    "rust_iot_session_struct_bytes": 56,
+    "unified_collector_invocations": 3
+  },
+  "track4_hardening": {
+    "fuzz_iterations": 2500,
+    "fuzz_cleanly_rejected": 2500,
+    "fuzz_unhandled_crashes": 0,
+    "timing_samples_per_class": 5000,
+    "mean_first_byte_mismatch_ns": 10294.5,
+    "mean_last_byte_mismatch_ns": 10302.5,
+    "welch_t_statistic": 3.675,
+    "constant_time_pass": true
+  },
+  "track5_rollover": {
+    "dual_epoch_zero_downtime_ok": true,
+    "epoch1_revocation_enforced_gate3": true,
+    "epoch2_post_cutover_ok": true
+  },
+  "arm_cortex_m4": {
+    "checked": true,
+    "target": "thumbv7em-none-eabihf (ARM Cortex-M4F, bare-metal #![no_std], 0 heap)",
+    "compiled_ok": true,
+    "build_seconds": 0.15,
+    "rlib_bytes": 199704,
+    "stderr": ""
+  }
+}

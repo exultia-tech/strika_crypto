@@ -1,0 +1,135 @@
+name: STRIKA-1.0 Validation Lab
+
+on:
+  workflow_dispatch:
+    inputs:
+      dos_packets:
+        description: "RT-03 Forged KEM DoS flood packet count"
+        type: choice
+        default: "2500"
+        options:
+          - "1000"
+          - "2500"
+          - "5000"
+          - "10000"
+      bench_iters:
+        description: "Track 2 benchmark iterations per suite/size"
+        type: choice
+        default: "30"
+        options:
+          - "15"
+          - "30"
+          - "50"
+      fuzz_iters:
+        description: "Track 4 malformed envelope fuzzing iterations"
+        type: choice
+        default: "2500"
+        options:
+          - "1000"
+          - "2500"
+          - "10000"
+      timing_samples:
+        description: "Track 4 constant-time Welch t-test samples per class"
+        type: choice
+        default: "5000"
+        options:
+          - "2000"
+          - "5000"
+          - "10000"
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  validation-lab:
+    name: Conformance, Red-Team A/B & ARM Cortex-M4 Lab
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.13
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+
+      - name: Set up Rust stable + ARM Cortex-M4 target
+        uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: thumbv7em-none-eabihf
+
+      - name: Install Python reference package & audited crypto backends
+        run: |
+          python -m venv .venv
+          .venv/bin/python -m pip install --upgrade pip setuptools
+          .venv/bin/python -m pip install cryptography pqcrypto pytest
+          .venv/bin/python -m pip install --no-build-isolation --no-deps -e .
+
+      - name: Verify strict POSIX /bin/dash client (0x0102)
+        run: |
+          command -v dash && openssl version
+          dash core/posix-sh/test_posix_sh.sh
+
+      - name: Build & test Rust #![no_std] core (host + bare-metal ARM Cortex-M4)
+        working-directory: core/rust
+        run: |
+          cargo check --lib --no-default-features
+          cargo build --lib --release --no-default-features --target thumbv7em-none-eabihf
+          cargo test
+          cargo build --bin strika-vectors
+
+      - name: Run full Python unit & negative security test suite
+        run: |
+          .venv/bin/python -m pytest -v
+
+      - name: Run cross-language bit-exact conformance harness (Python + Rust + POSIX sh)
+        run: |
+          .venv/bin/python scripts/verify_conformance.py | tee conformance-output.txt
+
+      - name: Run Comparative Red-Team A/B, Benchmarks, Fuzzing & Rollover Lab
+        env:
+          DOS_PACKETS: ${{ inputs.dos_packets || '2500' }}
+          BENCH_ITERS: ${{ inputs.bench_iters || '30' }}
+          FUZZ_ITERS: ${{ inputs.fuzz_iters || '2500' }}
+          TIMING_SAMPLES: ${{ inputs.timing_samples || '5000' }}
+        run: |
+          .venv/bin/python scripts/benchmark_and_redteam.py \
+            --dos-packets "$DOS_PACKETS" \
+            --bench-iters "$BENCH_ITERS" \
+            --fuzz-iters "$FUZZ_ITERS" \
+            --timing-samples "$TIMING_SAMPLES" \
+            --json-out lab-results.json \
+            --md-out lab-report.md
+
+      - name: Publish interactive lab results to GitHub Actions Step Summary
+        if: always()
+        run: |
+          if [ -f lab-report.md ]; then
+            cat lab-report.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+          if [ -f conformance-output.txt ]; then
+            {
+              echo ""
+              echo "---"
+              echo ""
+              echo "## Cross-Language Conformance Harness Output"
+              echo '```text'
+              cat conformance-output.txt
+              echo '```'
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload downloadable Lab Report artifacts (Markdown + JSON)
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: strika-1.0-lab-report
+          path: |
+            lab-report.md
+            lab-results.json
+            conformance-output.txt
+          retention-days: 90

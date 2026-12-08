@@ -303,8 +303,42 @@ fn verify_negative(path: &str) -> usize {
     count
 }
 
+fn iot_seal_cmd(args: &[String]) {
+    if args.len() != 7 {
+        eprintln!("Usage: strika-vectors iot-seal <sender> <epoch> <counter> <k_dev_hex> <plaintext_hex>");
+        process::exit(2);
+    }
+    let sender = &args[2];
+    let epoch: u32 = args[3].parse().expect("valid u32 epoch");
+    let counter: u64 = args[4].parse().expect("valid u64 counter");
+    let k_dev = decode_32(&args[5]);
+    let pt = hex::decode(&args[6]).expect("valid plaintext hex");
+
+    let mut session = IotRatchetSession::with_counter_and_skip(epoch, k_dev, counter, 64).unwrap();
+    let mut buf = vec![0u8; IotRatchetSession::sealed_len(sender, pt.len()).unwrap()];
+    let nonce = [0x42u8; 16];
+    let iv = [0x24u8; 12];
+    let written = session
+        .seal(sender, &pt, nonce, iv, &mut buf)
+        .expect("Rust IoT seal");
+    let struct_size = core::mem::size_of::<IotRatchetSession>();
+    println!(
+        "{{\"envelope_hex\":\"{}\",\"iot_session_struct_bytes\":{}}}",
+        hex::encode(&buf[..written]),
+        struct_size
+    );
+}
+
 fn main() {
     let args: Vec<String> = env::args().collect();
+    if args.len() < 2 {
+        eprintln!("Usage: strika-vectors <verify-kdf|verify-envelopes|verify-negative|iot-seal> ...");
+        process::exit(2);
+    }
+    if args[1] == "iot-seal" {
+        iot_seal_cmd(&args);
+        return;
+    }
     if args.len() != 3 {
         eprintln!("Usage: strika-vectors <verify-kdf|verify-envelopes|verify-negative> <json-path>");
         process::exit(2);

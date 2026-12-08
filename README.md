@@ -1,5 +1,7 @@
 # STRIKA-1.0: Symmetric-Tiered Resilient Isolated Key Architecture
 
+[![STRIKA-1.0 Validation Lab](https://github.com/exultia-tech/strika_crypto/actions/workflows/strika-lab.yml/badge.svg)](https://github.com/exultia-tech/strika_crypto/actions/workflows/strika-lab.yml)
+
 **Universal Post-Quantum, Crypto-Agile Cryptographic Standard**
 
 | Field | Value |
@@ -19,6 +21,13 @@
 **STRIKA-1.0 (Symmetric-Tiered Resilient Isolated Key Architecture)** is a defense-in-depth, post-quantum cryptographic standard designed to eliminate single-algorithm fragility across every operational environment—from legacy POSIX UNIX servers and constrained IoT microcontrollers to public web gateways, mobile devices, and offline one-way dead-drops.
 
 Rather than inventing unproven mathematical primitives, STRIKA-1.0 composes vetted NIST and IETF standards into a **single unified wire envelope** governed by **six domain conformance profiles**. It enforces strict key isolation between transport, payload, integrity, and identity domains, guaranteeing a minimum **128-bit post-quantum security floor** (matching AES-256 and SHA-256 against Grover's algorithm) even on legacy platforms incapable of running lattice cryptography.
+
+### Live Push-Button Validation Lab
+Want to see STRIKA-1.0 tested head-to-head against baseline TLS/API and Decrypt-then-Verify stacks (stolen TLS proxy keys, algorithm downgrade MITM, 2,500+ packet forged KEM DoS floods, 2 GiB streaming bombs, replay cache poisoning, CBC padding oracles, bare-metal ARM Cortex-M4 `#![no_std]` cross-compilation, and Python + Rust + POSIX `/bin/sh` bit-exact conformance)?
+- **Run in GitHub Actions (Push-Button):** Open the [STRIKA-1.0 Validation Lab workflow](https://github.com/exultia-tech/strika_crypto/actions/workflows/strika-lab.yml) and click **Run workflow** to inspect the full interactive Job Summary and download Markdown/JSON reports.
+- **Latest Checked-In Benchmark & Red-Team Report:** [benchmarks/LATEST_LAB_REPORT.md](benchmarks/LATEST_LAB_REPORT.md)
+- **Full Comparative Validation Plan:** [docs/VALIDATION_PLAN.md](docs/VALIDATION_PLAN.md)
+- **Run Locally:** `python scripts/verify_conformance.py && python scripts/benchmark_and_redteam.py`
 
 ---
 
