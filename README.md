@@ -198,7 +198,7 @@ Receivers MUST execute gates in strict sequence. Any failure terminates processi
 ```text
 strika_crypto/
 ├── README.md                     # This specification (STRIKA-1.0)
-├── LICENSE                       # Apache-2.0 / MIT dual license
+├── LICENSE                       # GNU General Public License v3.0 (GPL-3.0)
 ├── spec/
 │   ├── STRIKA-1.0-CORE.md        # Normative binary envelope & KDF spec
 │   ├── SUITE_REGISTRY.json       # Machine-readable Suite_ID registry

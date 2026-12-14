@@ -7,7 +7,7 @@ name = "strika-crypto"
 version = "1.0.0"
 description = "STRIKA-1.0: Symmetric-Tiered Resilient Isolated Key Architecture reference implementation"
 readme = "README.md"
-license = "MIT OR Apache-2.0"
+license = "GPL-3.0-or-later"
 requires-python = ">=3.11"
 dependencies = [
     "cryptography>=50.0.0",

@@ -2,7 +2,7 @@
 name = "strika-core"
 version = "1.0.0"
 edition = "2021"
-license = "MIT OR Apache-2.0"
+license = "GPL-3.0-or-later"
 description = "STRIKA-1.0 high-assurance no_std cryptographic core (Profile 5 IoT 0x0501, canonical framing, STRIKA-KDF, 5-Gate verifier)"
 
 [features]
